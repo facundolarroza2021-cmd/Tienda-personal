@@ -1,0 +1,6 @@
+{
+  "name": "Vértice — Diseño Web y Software para PyMEs",
+  "description": "Agencia de diseño web, plataformas B2B y software a medida para pequeñas y medianas empresas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
