@@ -1,5 +1,5 @@
-import { Minus, Plus } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Plus } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { FAQS } from '../data/agencyData';
 
@@ -39,26 +39,37 @@ export default function FaqSection() {
                     </span>
                     <span
                       aria-hidden="true"
-                      className="inline-flex items-center justify-center w-6 h-6 text-white shrink-0"
+                      className={`inline-flex items-center justify-center w-6 h-6 text-white shrink-0 ${
+                        shouldReduceMotion
+                          ? ''
+                          : 'transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
+                      } ${isOpen ? 'rotate-45' : 'rotate-0'}`}
                     >
-                      {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                      <Plus className="w-4 h-4" />
                     </span>
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-panel-${faq.id}`}
-                        initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
-                        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                        className="pb-5 pr-8"
+                  <div
+                    id={`faq-panel-${faq.id}`}
+                    aria-hidden={!isOpen}
+                    className={`grid ${
+                      shouldReduceMotion
+                        ? ''
+                        : 'transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
+                    } ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                  >
+                    <div className="overflow-hidden">
+                      <div
+                        className={`pb-5 pr-8 ${
+                          shouldReduceMotion
+                            ? ''
+                            : 'transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]'
+                        } ${isOpen ? 'translate-y-0' : '-translate-y-1'}`}
                       >
                         <p className="text-sm text-neutral-300 leading-relaxed">{faq.answer}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               );
             })}

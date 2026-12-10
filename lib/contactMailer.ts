@@ -122,7 +122,8 @@ export async function handleContactSubmission(
       body: {
         ok: false,
         code: 'EMAIL_NOT_CONFIGURED',
-        error: 'El envío automático por correo todavía no está configurado en el servidor.',
+        error:
+          'Falta configurar RESEND_API_KEY en las variables de entorno del servidor (y hacer Redeploy en Vercel).',
       },
     };
   }
@@ -152,7 +153,7 @@ export async function handleContactSubmission(
         reply_to: rawEmail,
         subject: `Nueva consulta FWS — ${safeService} (${rawName})`,
         text: [
-          `Nueva consulta desde fws.studio`,
+          `Nueva consulta desde fwsagencia.com`,
           `Nombre: ${rawName}`,
           `Correo: ${rawEmail}`,
           `Categoría: ${safeService}`,
@@ -174,6 +175,33 @@ export async function handleContactSubmission(
     });
 
     if (!response.ok) {
+      const errData = (await response.json().catch(() => ({}))) as { message?: string };
+      const msg = typeof errData.message === 'string' ? errData.message : '';
+
+      if (msg.toLowerCase().includes('only send testing emails')) {
+        return {
+          status: 403,
+          body: {
+            ok: false,
+            code: 'RESEND_SANDBOX_RESTRICTION',
+            error:
+              'Resend está en modo prueba: verificá el dominio fwsagencia.com en resend.com o usá la misma cuenta de Gmail en Resend.',
+          },
+        };
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        return {
+          status: 502,
+          body: {
+            ok: false,
+            code: 'INVALID_CREDENTIALS',
+            error:
+              'La clave RESEND_API_KEY o el remitente CONTACT_FROM_EMAIL no están autorizados en Resend.',
+          },
+        };
+      }
+
       return {
         status: 502,
         body: {
